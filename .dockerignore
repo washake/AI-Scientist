@@ -1,0 +1,21 @@
+# 本地构建时减小上下文，避免把无关文件打进镜像
+.git
+.gitignore
+*.pyc
+__pycache__
+.pytest_cache
+.mypy_cache
+*.egg-info
+.eggs
+results/
+*.pdf
+.DS_Store
+*.md
+!README.md
+example_papers/
+review_iclr_bench/
+review_ai_scientist/
+.cursor
+.venv
+venv
+env

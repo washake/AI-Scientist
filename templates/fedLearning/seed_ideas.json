@@ -1,0 +1,34 @@
+[
+  {
+    "Name": "fl_aware_user_selection_and_rb_allocation",
+    "Title": "FL-Aware User Selection and Resource-Block Allocation Under Wireless Packet Errors",
+    "Experiment": "Implement a wireless-FL simulator where each client’s uplink has a packet error rate (PER) that depends on its transmit power and assigned resource blocks (RBs). Each round, select a subset of clients and allocate RBs to them. Compare (i) FL-aware matching-based selection/RB allocation that targets faster convergence versus (ii) PER-minimization-only scheduling and (iii) random scheduling. Measure convergence rounds to a target loss/accuracy, effective update success rate, and fairness across clients under the same bandwidth and power constraints.",
+    "Interestingness": 4,
+    "Feasibility": 6,
+    "Novelty": 2
+  },
+  {
+    "Name": "deterministic_tsn_cqf_scheduling_for_fl_traffic",
+    "Title": "Deterministic FL Traffic Scheduling Over TSN With CQF: Co-Transmission With Burst Industrial Traffic",
+    "Experiment": "Model a TSN-style time-slotted network with cyclic queuing and forwarding (CQF) where FL parameter packets share the network with burst (safety-critical) traffic. Implement a temporal scheduler that assigns per-flow time slots each round, and compare (i) a learning-based scheduler (e.g., DQN/D3QN) trained to maximize FL accuracy and scheduling success ratio under delay/jitter/loss bounds versus (ii) greedy earliest-deadline-first and (iii) static slot reservation. Evaluate FL convergence speed, scheduling success ratio, and whether deterministic delay/jitter constraints are violated under varying device counts and burst intensities.",
+    "Interestingness": 4,
+    "Feasibility": 6,
+    "Novelty": 2    
+  },
+  {
+    "Name": "cooperative_d2d_relay_with_reliability_weighting",
+    "Title": "Cooperative D2D Relaying + Reliability-Driven Weighting to Mitigate Intermittent Participation in IIoT FL",
+    "Experiment": "Simulate intermittent device-to-server (D2S) link failures and enable a cooperative local aggregation stage using fully connected D2D exchanges so devices with failed D2S can still contribute. Implement reliability-driven aggregation weights and a waiting-window mechanism to reduce relay-dominance bias. Jointly tune short-packet blocklength and transmit power (D2S/D2D) and weights via alternating optimization (block coordinate descent). Compare against (i) no-relay FedAvg, (ii) single-relay forwarding, and (iii) relay without reliability weights. Report convergence rate, test accuracy, participation ratio, and bias/variance of aggregated updates under high PER.",
+    "Interestingness": 4,
+    "Feasibility": 6,
+    "Novelty": 2
+  },
+  {
+    "Name": "uav_cooperative_blocklength_trajectory_weight_closed_loop",
+    "Title": "Closed-Loop Joint Optimization of Blocklength, UAV Trajectory, and Reliability-Aware Aggregation for Non-IID FL",
+    "Experiment": "Build a UAV-assisted FL setup where UAVs act as relays and their mobility changes link SINR over time. Implement a tri-module closed loop: (1) channel-adaptive blocklength allocation to control short-packet error; (2) energy-aware UAV trajectory planning with successive convex approximation (SCA) under collision/energy constraints; (3) reliability-driven weight adaptation that uses both delivery success probability and local model divergence. Compare against baselines that optimize only trajectory or only blocklength or use fixed FedAvg weights. Measure delay, energy, and accuracy tradeoffs, plus convergence robustness under time-varying channels and non-IID data.",
+    "Interestingness": 4,
+    "Feasibility": 6,
+    "Novelty": 2
+  }
+]

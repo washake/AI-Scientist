@@ -1,0 +1,21 @@
+[
+  {
+    "Name": "adaptive_client_sampling",
+    "Title": "Adaptive Client Sampling for Communication-Efficient Federated Learning",
+    "Experiment": "Implement an adaptive client sampling strategy where clients with higher loss or under-represented data are sampled more frequently in later rounds. Compare against uniform random client sampling in terms of global validation accuracy, communication rounds to reach a target accuracy, and fairness across clients.",
+    "Interestingness": 7,
+    "Feasibility": 8,
+    "Novelty": 5,
+    "novel": false
+  },
+  {
+    "Name": "personalized_fed_layers",
+    "Title": "Personalized Output Layers for Heterogeneous Federated Clients",
+    "Experiment": "Modify the global model so that lower layers are shared across clients, but each client has its own small personalized output layer. During aggregation, only shared layers are averaged, while personalized layers remain local. Compare global and per-client validation performance to a fully shared model under heterogeneous label distributions.",
+    "Interestingness": 8,
+    "Feasibility": 7,
+    "Novelty": 6,
+    "novel": true
+  }
+]
+

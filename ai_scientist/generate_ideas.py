@@ -299,7 +299,19 @@ def search_for_papers(query, result_limit=10, engine="semanticscholar") -> Union
         print(
             f"Response Content: {rsp.text[:500]}"
         )  # Print the first 500 characters of the response content
-        rsp.raise_for_status()
+        # 更温和地处理语义学者的限流等错误，避免整个运行直接崩溃
+        try:
+            rsp.raise_for_status()
+        except requests.exceptions.HTTPError as e:
+            # 429：被限流时直接跳过文献检索，让后续逻辑当作“查不到”
+            if rsp.status_code == 429:
+                print(
+                    "Semantic Scholar returned 429 (rate limit). "
+                    "Skipping literature search for this query; treating as no papers found."
+                )
+                return None
+            # 其他错误仍然抛出，由 backoff 进行重试
+            raise
         results = rsp.json()
         total = results["total"]
         time.sleep(1.0)
@@ -462,21 +474,21 @@ def check_idea_novelty(
                 papers = search_for_papers(query, result_limit=10, engine=engine)
                 if papers is None:
                     papers_str = "No papers found."
-
-                paper_strings = []
-                for i, paper in enumerate(papers):
-                    paper_strings.append(
-                        """{i}: {title}. {authors}. {venue}, {year}.\nNumber of citations: {cites}\nAbstract: {abstract}""".format(
-                            i=i,
-                            title=paper["title"],
-                            authors=paper["authors"],
-                            venue=paper["venue"],
-                            year=paper["year"],
-                            cites=paper["citationCount"],
-                            abstract=paper["abstract"],
+                else:
+                    paper_strings = []
+                    for i, paper in enumerate(papers):
+                        paper_strings.append(
+                            """{i}: {title}. {authors}. {venue}, {year}.\nNumber of citations: {cites}\nAbstract: {abstract}""".format(
+                                i=i,
+                                title=paper["title"],
+                                authors=paper["authors"],
+                                venue=paper["venue"],
+                                year=paper["year"],
+                                cites=paper["citationCount"],
+                                abstract=paper["abstract"],
+                            )
                         )
-                    )
-                papers_str = "\n\n".join(paper_strings)
+                    papers_str = "\n\n".join(paper_strings)
 
             except Exception as e:
                 print(f"Error: {e}")

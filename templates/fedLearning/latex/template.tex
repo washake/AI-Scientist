@@ -1,0 +1,181 @@
+\documentclass[lettersize,journal]{IEEEtran}
+%\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+%\usepackage[fleqn]{amsmath}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{multirow}
+\usepackage{float}
+%\usepackage[font=footnotesize]{subfig}
+\usepackage{multicol}
+\usepackage{multicol}
+\usepackage{lipsum}
+%\usepackage[ruled, vlined]{algorithm2e}
+\usepackage{algorithm}
+
+\usepackage{bm}
+
+\floatstyle{plaintop}
+\restylefloat{table}
+\usepackage{tikz}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tabularx,ragged2e,booktabs,caption}
+\newcolumntype{C}[1]{>{\Centering}m{#1}}
+\renewcommand\tabularxcolumn[1]{C{#1}}
+%\usepackage[ruled,linesnumbered]{algorithm2e}
+\usepackage{enumitem}
+\usepackage{cite}
+
+\usepackage{cleveref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+%\newtheorem{theorem}{Theorem}[section]
+%\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{assumption}{Assumption}
+\crefname{assumption}{Assumption}{Assumptions}
+\Crefname{assumption}{Assumption}{Assumptions}
+\usepackage{stfloats}
+\usepackage{caption}
+
+\newcommand{\crefrangeconjunction}{--}
+
+\DeclareMathOperator*{\argminA}{arg\,min}
+\usepackage{algorithmic}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{subfig}
+%\usepackage{subcaption}
+\hyphenation{op-tical net-works semi-conduc-tor}
+\renewcommand{\algorithmicrequire}{ \textbf{Input:}} %Use Input in the format of Algorithm
+\renewcommand{\algorithmicensure}{ \textbf{Output:}}
+\newcommand*\circled[1]{\tikz[baseline=(char.base)]{
+            \node[shape=circle,draw,inner sep=0.5pt] (char) {#1};}}
+\captionsetup{font=small}
+\captionsetup{labelsep=period}
+\makeatletter
+\renewcommand{\maketag@@@}[1]{\hbox{\m@th\normalsize\normalfont#1}}%
+\makeatother
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+%\DeclareUnicodeCharacter{2713}{✓}
+
+\setlength{\belowcaptionskip}{-2mm}
+\setlength{\textfloatsep}{4pt}
+\setlength{\abovedisplayskip}{3pt}
+\setlength{\belowdisplayskip}{4pt}
+
+\begin{document}
+
+\title{TITLE HERE}
+
+\author{Qihao Li, \IEEEmembership{Member, IEEE}
+}
+
+\maketitle
+
+\begin{abstract}
+ABSTRACT HERE. Briefly state: problem, key idea, method, and main results.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Federated learning, wireless communications, access control, networking, resource allocation, convergence.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:intro}
+INTRODUCTION HERE. Motivate ``networking for federated learning'' and state the main challenge and contributions.
+
+\subsection{Motivation and Challenges}
+MOTIVATION HERE. Describe how access control / topology / deployment / protocols affect participation, delay, loss, and thus learning rate / convergence.
+
+\subsection{Contributions}
+CONTRIBUTIONS HERE (bullet list recommended):
+\begin{itemize}
+  \item Contribution 1.
+  \item Contribution 2.
+  \item Contribution 3.
+\end{itemize}
+
+\section{Literature Review}
+\label{sec:related}
+RELATED WORK HERE. Summarize networking-aware FL: wireless reliability, deterministic scheduling, cooperation/relaying, UAV-assisted FL, etc.
+
+\section{System Model}
+\label{sec:system}
+SYSTEM MODEL HERE.
+
+\subsection{Network Model}
+NETWORK MODEL HERE. Define nodes, topology/formation, and access mechanism.
+
+\subsection{Communication Model}
+COMMUNICATION MODEL HERE. Define channel, SINR, PER/success probability, finite blocklength (if used), and traffic/service model.
+
+\subsection{Federated Learning Model}
+FL MODEL HERE. Define objective, local update, aggregation, and how networking affects update delivery and staleness.
+
+\section{Problem Formulation}
+\label{sec:problem}
+PROBLEM FORMULATION HERE.
+
+\subsection{Networking--Learning Coupling Metric}
+DEFINE COUPLING HERE. Example: map access success probabilities / queueing delay / scheduling jitter to convergence surrogate (e.g., upper bound term, expected optimality gap).
+
+\subsection{Optimization Objective and Constraints}
+STATE OBJECTIVE AND CONSTRAINTS HERE. Include resource constraints (bandwidth/RB/slots/power), reliability (PER), delay/jitter, and fairness/unbiasedness if needed.
+
+\section{Proposed Method}
+\label{sec:method}
+METHOD DESCRIPTION HERE.
+
+\subsection{Access Control / Scheduling Policy}
+DESCRIBE POLICY HERE. Provide the access/scheduling rule and justify its effect on update success and sampling bias.
+
+\subsection{Resource Allocation}
+DESCRIBE RESOURCE ALLOCATION HERE. E.g., RB/slot/power/blocklength allocation, and how it is solved (convex reformulation, SCA, Lyapunov, etc.).
+
+\subsection{Algorithm Summary}
+Provide a compact algorithm summary (optionally in pseudocode).
+
+% \begin{algorithm}[t]
+% \caption{Algorithm Name}
+% \label{alg:main}
+% \begin{algorithmic}[1]
+% \STATE Initialize ...
+% \FOR{$t=1,2,\ldots$}
+%   \STATE ...
+% \ENDFOR
+% \end{algorithmic}
+% \end{algorithm}
+
+\section{Performance Evaluation}
+\label{sec:performance}
+PERFORMANCE EVALUATION HERE.
+
+\subsection{Datasets and Models}
+DATASETS AND MODELS HERE.
+
+\subsection{Settings and Baselines}
+SETTINGS AND BASELINES HERE (clients, bandwidth/RBs/slots, channel/interference model, traffic load). List baselines (random access, PER-min scheduling, static reservation, etc.).
+
+\subsection{Evaluation Results}
+EVALUATION RESULTS HERE (accuracy/loss, convergence rounds, update success rate, delay/jitter violation, energy, fairness).
+
+\section{Conclusion}
+\label{sec:conclusion}
+CONCLUSION HERE. Summarize findings and future directions.
+
+\section*{Acknowledgment}
+ACKNOWLEDGMENT HERE (optional).
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
+

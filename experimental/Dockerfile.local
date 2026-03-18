@@ -1,0 +1,82 @@
+# Dockerfile.local: 使用本地代码构建，便于修改代码后重新打镜像
+# 在项目根目录执行: docker build -f experimental/Dockerfile.local -t ai-scientist:local .
+
+FROM python:3.11-bullseye
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+WORKDIR /app
+
+# 系统依赖：先装构建相关（体积小、易缓存），再装 TeX（体积大，用精简组合避免 texlive-full 下载失败）
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    wget \
+    git \
+    build-essential \
+    libssl-dev \
+    zlib1g-dev \
+    libbz2-dev \
+    libreadline-dev \
+    libsqlite3-dev \
+    libncursesw5-dev \
+    xz-utils \
+    tk-dev \
+    libxml2-dev \
+    libxmlsec1-dev \
+    libffi-dev \
+    liblzma-dev \
+    chktex \
+    && rm -rf /var/lib/apt/lists/*
+
+# TeX：用 latex-base + extra + fonts 替代 texlive-full，体积小、网络更稳；失败时重试最多 3 次
+RUN apt-get update && ( for i in 1 2 3; do \
+    apt-get install -y --no-install-recommends --fix-missing \
+        texlive-latex-base \
+        texlive-latex-extra \
+        texlive-fonts-recommended \
+        texlive-science \
+        texlive-bibtex-extra \
+    && exit 0; sleep 30; done; exit 1 ) && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir --upgrade pip==24.2
+
+# Python 依赖（与主 Dockerfile 一致）
+RUN pip install --no-cache-dir \
+    anthropic==0.34.0 \
+    aider-chat==0.50.1 \
+    backoff==2.2.1 \
+    openai==1.40.6 \
+    matplotlib==3.9.2 \
+    pypdf==4.3.1 \
+    pymupdf4llm==0.0.10 \
+    torch==2.4.0 \
+    numpy==1.26.4 \
+    transformers==4.44.0 \
+    datasets==2.21.0 \
+    tiktoken==0.7.0 \
+    wandb==0.17.7 \
+    tqdm==4.66.5 \
+    scikit-learn==1.5.1 \
+    einops==0.8.0 \
+    google-generativeai
+
+# NPEET（2D Diffusion 模板依赖）
+RUN git clone https://github.com/gregversteeg/NPEET.git
+WORKDIR /app/NPEET
+RUN git checkout 8b0d9485423f74e5eb199324cf362765596538d3 \
+    && pip install .
+
+# 使用本地代码（构建时从仓库根目录 COPY）
+WORKDIR /app
+COPY . /app/AI-Scientist
+WORKDIR /app/AI-Scientist
+
+# 只准备数据；不再遍历所有模板跑 baseline（改为首次使用时按需跑，见 entrypoint.sh）
+RUN python data/enwik8/prepare.py && \
+    python data/shakespeare_char/prepare.py && \
+    python data/text8/prepare.py
+
+COPY experimental/entrypoint.sh /app/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh
+
+ENTRYPOINT ["/app/entrypoint.sh"]
+CMD []

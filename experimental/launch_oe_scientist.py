@@ -18,8 +18,10 @@ from ai_scientist.llm import create_client, AVAILABLE_LLMS
 from ai_scientist.perform_experiments import perform_experiments
 from ai_scientist.perform_review import perform_review, load_paper, perform_improvement
 from ai_scientist.perform_writeup import perform_writeup, generate_latex
+from ai_scientist import loop_config
 
-NUM_REFLECTIONS = 3
+# 使用集中配置的反思次数，默认等于原始代码（3）
+NUM_REFLECTIONS = loop_config.IDEA_REFLECTIONS
 
 
 def print_time():
@@ -247,9 +249,9 @@ def do_idea(
                     paper_text,
                     model="gpt-4o-2024-05-13",
                     client=openai.OpenAI(),
-                    num_reflections=5,
+                    num_reflections=loop_config.REVIEW_REFLECTIONS,
                     num_fs_examples=1,
-                    num_reviews_ensemble=5,
+                    num_reviews_ensemble=loop_config.REVIEW_ENSEMBLE,
                     temperature=0.1,
                 )
                 review_score = review["Overall"]
@@ -274,9 +276,9 @@ def do_idea(
                     paper_text,
                     model="gpt-4o-2024-05-13",
                     client=openai.OpenAI(),
-                    num_reflections=5,
+                    num_reflections=loop_config.REVIEW_REFLECTIONS,
                     num_fs_examples=1,
-                    num_reviews_ensemble=5,
+                    num_reviews_ensemble=loop_config.REVIEW_ENSEMBLE,
                     temperature=0.1,
                 )
                 review_score = review["Overall"]

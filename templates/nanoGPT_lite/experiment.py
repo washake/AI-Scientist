@@ -348,14 +348,19 @@ def train(dataset="shakespeare_char", out_dir="run_0", seed_offset=0):
     min_lr = 1e-4 if dataset == "shakespeare_char" else 5e-5
     # DDP settings
     backend = "nccl"  # 'nccl', 'gloo', etc.
-    # system
-    device = "cuda"  # Always use CUDA
+    # system: 无 CUDA 时用 CPU（如 Mac / Docker 无 GPU）
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    if not torch.cuda.is_available():
+        device = "cpu"  # 强制回退，避免旧镜像或别处误用 cuda
+        print("CUDA not available, using CPU (training will be slower).")
     dtype = (
         "bfloat16"
         if torch.cuda.is_available() and torch.cuda.is_bf16_supported()
         else "float16"
-    )  # 'float32', 'bfloat16', or 'float16', the latter will auto implement a GradScaler
-    compile = True  # do not torch compile the model on macbooks
+        if torch.cuda.is_available()
+        else "float32"
+    )  # CPU 上用 float32
+    compile = torch.cuda.is_available()  # torch.compile 在 CPU/Mac 上可能有问题，仅 CUDA 时开启
 
     # various inits, derived attributes, I/O setup
     # if not ddp, we are running on a single gpu, and one process
@@ -366,12 +371,11 @@ def train(dataset="shakespeare_char", out_dir="run_0", seed_offset=0):
     if master_process:
         os.makedirs(out_dir, exist_ok=True)
     torch.manual_seed(1337 + seed_offset)
-    torch.backends.cuda.matmul.allow_tf32 = True  # allow tf32 on matmul
-    torch.backends.cudnn.allow_tf32 = True  # allow tf32 on cudnn
-    device_type = (
-        "cuda" if "cuda" in device else "cpu"
-    )  # for later use in torch.autocast
-    # note: float16 data type will automatically use a GradScaler
+    device_type = "cuda" if "cuda" in device else "cpu"
+    if device_type == "cuda":
+        torch.backends.cuda.matmul.allow_tf32 = True  # allow tf32 on matmul
+        torch.backends.cudnn.allow_tf32 = True  # allow tf32 on cudnn
+    # note: float16 data type will automatically use a GradScaler (CUDA only)
     ptdtype = {
         "float32": torch.float32,
         "bfloat16": torch.bfloat16,
@@ -459,8 +463,12 @@ def train(dataset="shakespeare_char", out_dir="run_0", seed_offset=0):
         )
     model.to(device)
 
-    # initialize a GradScaler. If enabled=False scaler is a no-op
-    scaler = torch.cuda.amp.GradScaler(enabled=(dtype == "float16"))
+    # initialize a GradScaler (CUDA only; on CPU we do normal backward/step)
+    scaler = (
+        torch.cuda.amp.GradScaler(enabled=(dtype == "float16"))
+        if device_type == "cuda"
+        else None
+    )
 
     # optimizer
     optimizer = model.configure_optimizers(
@@ -560,15 +568,22 @@ def train(dataset="shakespeare_char", out_dir="run_0", seed_offset=0):
                 )  # scale the loss to account for gradient accumulation
             # immediately async prefetch next batch while model is doing the forward pass on the GPU
             X, Y = get_batch("train")
-            # backward pass, with gradient scaling if training in fp16
-            scaler.scale(loss).backward()
+            # backward pass, with gradient scaling if training in fp16 (CUDA only)
+            if scaler is not None:
+                scaler.scale(loss).backward()
+            else:
+                loss.backward()
         # clip the gradient
         if grad_clip != 0.0:
-            scaler.unscale_(optimizer)
+            if scaler is not None:
+                scaler.unscale_(optimizer)
             torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
         # step the optimizer and scaler if training in fp16
-        scaler.step(optimizer)
-        scaler.update()
+        if scaler is not None:
+            scaler.step(optimizer)
+            scaler.update()
+        else:
+            optimizer.step()
         # flush the gradients as soon as we can, no need for this memory anymore
         optimizer.zero_grad(set_to_none=True)
 

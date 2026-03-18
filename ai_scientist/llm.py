@@ -330,10 +330,16 @@ def create_client(model):
         print(f"Using OpenAI API with model {model}.")
         return openai.OpenAI(), model
     elif model in ["deepseek-chat", "deepseek-reasoner", "deepseek-coder"]:
-        print(f"Using OpenAI API with {model}.")
+        # DeepSeek 提供 OpenAI 兼容 API：pip install openai，base_url 指向 DeepSeek
+        api_key = os.environ.get("DEEPSEEK_API_KEY")
+        if not api_key:
+            raise ValueError(
+                "使用 DeepSeek 时请设置环境变量 DEEPSEEK_API_KEY，例如: export DEEPSEEK_API_KEY='your-key'"
+            )
+        print(f"Using DeepSeek API with model {model}.")
         return openai.OpenAI(
-            api_key=os.environ["DEEPSEEK_API_KEY"],
-            base_url="https://api.deepseek.com"
+            api_key=api_key,
+            base_url="https://api.deepseek.com",
         ), model
     elif model == "llama3.1-405b":
         print(f"Using OpenAI API with {model}.")
