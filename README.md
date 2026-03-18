@@ -60,9 +60,35 @@ We provide three templates, which were used in our paper, covering the following
 
 ## Requirements
 
-This code is designed to run on Linux with NVIDIA GPUs using CUDA and PyTorch. Support for other GPU architectures may be possible by following the [PyTorch guidelines](https://pytorch.org/get-started/locally/). The current templates would likely take an infeasible amount of time on CPU-only machines. Running on other operating systems may require significant adjustments.
+This code is designed to run with NVIDIA GPUs using CUDA and PyTorch. The original setup is Linux-first, but you can run it on **Windows 10/11** as well.
+
+- **GPU**: NVIDIA GPU strongly recommended (current templates are typically infeasible on CPU-only machines).
+- **CUDA/PyTorch**: Install a CUDA-enabled PyTorch build following the official [PyTorch install guide](https://pytorch.org/get-started/locally/).
+- **OS notes (Windows)**:
+  - Native Windows is supported, but you must ensure CUDA + PyTorch + compiler tooling are set up correctly.
+  - If you prefer a Linux-like environment, **WSL2** is a good option (especially if you already use Linux tooling). In that case, follow the Linux commands in WSL.
 
 ### Installation
+
+#### Windows (PowerShell)
+
+```powershell
+# Create and activate conda env
+conda create -n ai_scientist python=3.11
+conda activate ai_scientist
+
+# Install a LaTeX distribution that provides pdflatex (choose one):
+# - MiKTeX: https://miktex.org/download
+# - TeX Live: https://tug.org/texlive/
+#
+# After installation, make sure `pdflatex` is available in PATH:
+pdflatex --version
+
+# Install PyPI requirements
+python -m pip install -r requirements.txt
+```
+
+#### Linux (bash)
 
 ```bash
 conda create -n ai_scientist python=3.11
@@ -71,7 +97,7 @@ conda activate ai_scientist
 sudo apt-get install texlive-full
 
 # Install PyPI requirements
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 **Note:** Installing `texlive-full` can take a long time. You may need to [hold Enter](https://askubuntu.com/questions/956006/pregenerating-context-markiv-format-this-may-take-some-time-takes-forever) during the installation.
@@ -100,6 +126,14 @@ Next, specify a set of valid [AWS Credentials](https://docs.aws.amazon.com/cli/v
 
 Set the environment variables: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION_NAME`.
 
+PowerShell example:
+
+```powershell
+$env:AWS_ACCESS_KEY_ID = "..."
+$env:AWS_SECRET_ACCESS_KEY = "..."
+$env:AWS_REGION_NAME = "us-east-1"
+```
+
 ##### Claude Models via Vertex AI
 
 For Claude models provided by [Vertex AI Model Garden](https://cloud.google.com/model-garden?hl=en), please install these additional packages:
@@ -110,6 +144,13 @@ pip install anthropic[vertex]
 ```
 
 Next, set up valid authentication for a [Google Cloud project](https://cloud.google.com/vertex-ai/docs/authentication), for example by providing the region and project ID:
+
+```powershell
+$env:CLOUD_ML_REGION = "REGION"                 # for Model Garden call
+$env:ANTHROPIC_VERTEX_PROJECT_ID = "PROJECT_ID" # for Model Garden call
+$env:VERTEXAI_LOCATION = "REGION"               # for Aider/LiteLLM call
+$env:VERTEXAI_PROJECT = "PROJECT_ID"            # for Aider/LiteLLM call
+```
 
 ```bash
 export CLOUD_ML_REGION="REGION"           # for Model Garden call
@@ -128,6 +169,10 @@ By default, this uses the `OPENROUTER_API_KEY` environment variable.
 #### Google Gemini
 We support Google Gemini models (e.g., "gemini-1.5-flash", "gemini-1.5-pro") via the [google-generativeai](https://pypi.org/project/google-generativeai) Python library. By default, it uses the environment variable:
 
+```powershell
+$env:GEMINI_API_KEY = "YOUR GEMINI API KEY"
+```
+
 ```bash
 export GEMINI_API_KEY="YOUR GEMINI API KEY"
 ```
@@ -137,6 +182,11 @@ export GEMINI_API_KEY="YOUR GEMINI API KEY"
 Our code can also optionally use a Semantic Scholar API Key (`S2_API_KEY`) for higher throughput [if you have one](https://www.semanticscholar.org/product/api), though it should work without it in principle. If you have problems with Semantic Scholar, you can skip the literature search and citation phases of paper generation.
 
 Be sure to provide the key for the model used for your runs, e.g.:
+
+```powershell
+$env:OPENAI_API_KEY = "YOUR KEY HERE"
+$env:S2_API_KEY = "YOUR KEY HERE"
+```
 
 ```bash
 export OPENAI_API_KEY="YOUR KEY HERE"
@@ -151,6 +201,13 @@ OpenAlex does not require API key.
 ```bash
 pip install pyalex
 export OPENALEX_MAIL_ADDRESS="YOUR EMAIL ADDRESS"
+```
+
+PowerShell example:
+
+```powershell
+python -m pip install pyalex
+$env:OPENALEX_MAIL_ADDRESS = "YOUR EMAIL ADDRESS"
 ```
 
 And specify `--engine openalex` when you execute the AI Scientist code.
@@ -169,7 +226,7 @@ This section provides instructions for setting up each of the three templates us
 
 1. **Prepare the data:**
 
-   ```bash
+   ```powershell
    python data/enwik8/prepare.py
    python data/shakespeare_char/prepare.py
    python data/text8/prepare.py
@@ -177,7 +234,7 @@ This section provides instructions for setting up each of the three templates us
 
 2. **Create baseline runs (machine dependent):**
 
-   ```bash
+   ```powershell
    # Set up NanoGPT baseline run
    # NOTE: YOU MUST FIRST RUN THE PREPARE SCRIPTS ABOVE!
    cd templates/nanoGPT
@@ -193,7 +250,7 @@ This section provides instructions for setting up each of the three templates us
 
 1. **Install dependencies:**
 
-   ```bash
+   ```powershell
    # Set up 2D Diffusion
    git clone https://github.com/gregversteeg/NPEET.git
    cd NPEET
@@ -203,7 +260,7 @@ This section provides instructions for setting up each of the three templates us
 
 2. **Create baseline runs:**
 
-   ```bash
+   ```powershell
    # Set up 2D Diffusion baseline run
    cd templates/2d_diffusion
    python experiment.py --out_dir run_0
@@ -218,14 +275,14 @@ This section provides instructions for setting up each of the three templates us
 
 1. **Install dependencies:**
 
-   ```bash
+   ```powershell
    # Set up Grokking
    pip install einops
    ```
 
 2. **Create baseline runs:**
 
-   ```bash
+   ```powershell
    # Set up Grokking baseline run
    cd templates/grokking
    python experiment.py --out_dir run_0
@@ -236,7 +293,7 @@ This section provides instructions for setting up each of the three templates us
 
 **Note:** Please ensure the setup steps above are completed before running these experiments.
 
-```bash
+```powershell
 conda activate ai_scientist
 # Run the paper generation.
 python launch_scientist.py --model "gpt-4o-2024-05-13" --experiment nanoGPT_lite --num-ideas 2
@@ -381,10 +438,31 @@ docker run -e OPENAI_API_KEY=$OPENAI_API_KEY -v `pwd`/templates:/app/AI-Scientis
   --num-ideas 2
 ```
 
+Windows (PowerShell) equivalent:
+
+```powershell
+docker run `
+  -e OPENAI_API_KEY=$env:OPENAI_API_KEY `
+  -v "$(Get-Location)\templates:/app/AI-Scientist/templates" `
+  <AI_SCIENTIST_IMAGE> `
+  --model gpt-4o-2024-05-13 `
+  --experiment 2d_diffusion `
+  --num-ideas 2
+```
+
 ```bash
 # Interactive
 docker run -it -e OPENAI_API_KEY=$OPENAI_API_KEY \
   --entrypoint /bin/bash \
+  <AI_SCIENTIST_IMAGE>
+```
+
+Windows (PowerShell) equivalent:
+
+```powershell
+docker run -it `
+  -e OPENAI_API_KEY=$env:OPENAI_API_KEY `
+  --entrypoint /bin/bash `
   <AI_SCIENTIST_IMAGE>
 ```
 

@@ -47,11 +47,11 @@ docker build -f experimental/Dockerfile.local -t ai-scientist:local .
 
 | 主模型类型 | 环境变量 | 示例 |
 |-----------|----------|------|
-| **OpenAI** (GPT-4o, o1 等) | `OPENAI_API_KEY` | `export OPENAI_API_KEY="sk-..."` |
-| **Anthropic** (Claude) | `ANTHROPIC_API_KEY` | `export ANTHROPIC_API_KEY="sk-ant-..."` |
-| **DeepSeek** | `DEEPSEEK_API_KEY` | `export DEEPSEEK_API_KEY="..."` |
-| **Google Gemini** | `GEMINI_API_KEY` | `export GEMINI_API_KEY="..."` |
-| **OpenRouter** (如 Llama) | `OPENROUTER_API_KEY` | `export OPENROUTER_API_KEY="..."` |
+| **OpenAI** (GPT-4o, o1 等) | `OPENAI_API_KEY` | PowerShell：`$env:OPENAI_API_KEY="sk-..."`（bash：`export OPENAI_API_KEY="sk-..."`） |
+| **Anthropic** (Claude) | `ANTHROPIC_API_KEY` | PowerShell：`$env:ANTHROPIC_API_KEY="sk-ant-..."`（bash：`export ANTHROPIC_API_KEY="sk-ant-..."`） |
+| **DeepSeek** | `DEEPSEEK_API_KEY` | PowerShell：`$env:DEEPSEEK_API_KEY="..."`（bash：`export DEEPSEEK_API_KEY="..."`） |
+| **Google Gemini** | `GEMINI_API_KEY` | PowerShell：`$env:GEMINI_API_KEY="..."`（bash：`export GEMINI_API_KEY="..."`） |
+| **OpenRouter** (如 Llama) | `OPENROUTER_API_KEY` | PowerShell：`$env:OPENROUTER_API_KEY="..."`（bash：`export OPENROUTER_API_KEY="..."`） |
 | **Bedrock (Claude)** | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION_NAME` | 按 AWS 文档配置 |
 | **Vertex AI (Claude)** | `CLOUD_ML_REGION`, `ANTHROPIC_VERTEX_PROJECT_ID` 等 | 按 GCP 文档配置 |
 
@@ -85,6 +85,21 @@ docker run --rm \
   --num-ideas 2
 ```
 
+Windows（PowerShell）等价写法：
+
+```powershell
+$env:OPENAI_API_KEY = "your-openai-key"
+
+docker run --rm `
+  -e OPENAI_API_KEY=$env:OPENAI_API_KEY `
+  -v "$(Get-Location)\templates:/app/AI-Scientist/templates" `
+  -v "$(Get-Location)\results:/app/AI-Scientist/results" `
+  ai-scientist:latest `
+  --model "gpt-4o-2024-05-13" `
+  --experiment nanoGPT_lite `
+  --num-ideas 2
+```
+
 - `-v .../templates`：把宿主机的 `templates` 挂载进容器，便于在宿主机查看/修改模板。
 - `-v .../results`：结果写回宿主机 `results`，避免丢在容器里。
 
@@ -105,6 +120,19 @@ docker run --rm --gpus all \
   --num-ideas 2
 ```
 
+Windows（PowerShell）等价写法（Docker Desktop + NVIDIA GPU 支持情况下）：
+
+```powershell
+docker run --rm --gpus all `
+  -e OPENAI_API_KEY=$env:OPENAI_API_KEY `
+  -v "$(Get-Location)\templates:/app/AI-Scientist/templates" `
+  -v "$(Get-Location)\results:/app/AI-Scientist/results" `
+  ai-scientist:latest `
+  --model "gpt-4o-2024-05-13" `
+  --experiment nanoGPT_lite `
+  --num-ideas 2
+```
+
 ### 4.3 多 GPU 并行
 
 例如使用 2 个 GPU 并行跑 2 个 idea：
@@ -121,6 +149,20 @@ docker run --rm --gpus all \
   --parallel 2
 ```
 
+Windows（PowerShell）等价写法：
+
+```powershell
+docker run --rm --gpus all `
+  -e OPENAI_API_KEY=$env:OPENAI_API_KEY `
+  -v "$(Get-Location)\templates:/app/AI-Scientist/templates" `
+  -v "$(Get-Location)\results:/app/AI-Scientist/results" `
+  ai-scientist:latest `
+  --model "gpt-4o-2024-05-13" `
+  --experiment nanoGPT_lite `
+  --num-ideas 2 `
+  --parallel 2
+```
+
 ### 4.4 交互式进入容器调试
 
 ```bash
@@ -129,6 +171,17 @@ docker run -it --rm \
   -v "$(pwd)/templates:/app/AI-Scientist/templates" \
   -v "$(pwd)/results:/app/AI-Scientist/results" \
   --entrypoint /bin/bash \
+  ai-scientist:latest
+```
+
+Windows（PowerShell）等价写法：
+
+```powershell
+docker run -it --rm `
+  -e OPENAI_API_KEY=$env:OPENAI_API_KEY `
+  -v "$(Get-Location)\templates:/app/AI-Scientist/templates" `
+  -v "$(Get-Location)\results:/app/AI-Scientist/results" `
+  --entrypoint /bin/bash `
   ai-scientist:latest
 ```
 

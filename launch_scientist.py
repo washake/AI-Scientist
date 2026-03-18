@@ -108,16 +108,35 @@ def check_latex_dependencies():
     import shutil
     import sys
 
-    required_dependencies = ['pdflatex', 'chktex']
-    missing_deps = []
+    # `pdflatex` is required to build PDFs.
+    # `chktex` is optional (linting) and not required to run the pipeline.
+    required_dependencies = ["pdflatex"]
+    optional_dependencies = ["chktex"]
+    missing_required = []
+    missing_optional = []
 
     for dep in required_dependencies:
         if shutil.which(dep) is None:
-            missing_deps.append(dep)
+            missing_required.append(dep)
+
+    for dep in optional_dependencies:
+        if shutil.which(dep) is None:
+            missing_optional.append(dep)
     
-    if missing_deps:
-        print("Error: Required LaTeX dependencies not found:", file=sys.stderr)
+    if missing_required:
+        print(
+            "Error: Required LaTeX dependencies not found: "
+            + ", ".join(missing_required),
+            file=sys.stderr,
+        )
         return False
+
+    if missing_optional:
+        print(
+            "Warning: Optional LaTeX dependencies not found (continuing anyway): "
+            + ", ".join(missing_optional),
+            file=sys.stderr,
+        )
     
     return True
     
@@ -365,6 +384,11 @@ if __name__ == "__main__":
 
     novel_ideas = [idea for idea in ideas if idea["novel"]]
     # novel_ideas = list(reversed(novel_ideas))
+    # `seed_ideas.json` is always included in the idea archive, so the total
+    # number of "ideas to run" can exceed `--num-ideas`.
+    # For CLI consistency, cap the number of ideas we actually execute.
+    if args.num_ideas is not None and args.num_ideas > 0:
+        novel_ideas = novel_ideas[: args.num_ideas]
 
     if args.parallel > 0:
         print(f"Running {args.parallel} parallel processes")
@@ -414,6 +438,7 @@ if __name__ == "__main__":
                     client_model,
                     args.writeup,
                     args.improvement,
+                    log_file=True,
                 )
                 print(f"Completed idea: {idea['Name']}, Success: {success}")
             except Exception as e:

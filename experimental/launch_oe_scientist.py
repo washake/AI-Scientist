@@ -385,6 +385,7 @@ if __name__ == "__main__":
                     client_model,
                     args.writeup,
                     args.improvement,
+                    log_file=True,
                 )
                 print(
                     f"Completed idea: {idea['Name']}, Success: {success}, Score: {score}"

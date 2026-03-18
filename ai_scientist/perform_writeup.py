@@ -33,16 +33,70 @@ def generate_latex(coder, folder_name, pdf_file, timeout=30, num_error_correctio
         re.DOTALL,
     )
     if references_bib is None:
-        print("No references.bib found in template.tex")
-        return
-    bib_text = references_bib.group(1)
-    cites = [cite.strip() for item in cites for cite in item.split(",")]
-    for cite in cites:
-        if cite not in bib_text:
-            print(f"Reference {cite} not found in references.")
-            prompt = f"""Reference {cite} not found in references.bib. Is this included under a different name?
+        # `coder` may accidentally remove the `references.bib` filecontents block.
+        # If that happens, the old behavior returned early and skipped LaTeX compilation,
+        # causing downstream review to fail due to missing PDFs.
+        print(
+            "Warning: No references.bib found in template.tex; trying to restore it from base template.",
+            flush=True,
+        )
+        try:
+            # folder_name is typically: results/<experiment>/<idea_dir>
+            experiment_name = osp.basename(osp.dirname(folder))
+            base_template_path = osp.join(
+                "templates", experiment_name, "latex", "template.tex"
+            )
+            if osp.exists(base_template_path):
+                with open(base_template_path, "r", **TEX_OPEN_READ) as f:
+                    base_tex_text = f.read()
+                restored = re.search(
+                    r"\\begin{filecontents}{references.bib}(.*?)\\end{filecontents}",
+                    base_tex_text,
+                    re.DOTALL,
+                )
+                if restored is not None:
+                    restored_block = restored.group(0)
+                    if "\\begin{document}" in tex_text:
+                        tex_text = tex_text.replace(
+                            "\\begin{document}", f"{restored_block}\n\n\\begin{document}"
+                        )
+                    else:
+                        tex_text = f"{restored_block}\n\n{tex_text}"
+                    with open(writeup_file, "w", **TEX_OPEN_WRITE) as f:
+                        f.write(tex_text)
+                    # Re-search within the possibly modified tex_text.
+                    references_bib = re.search(
+                        r"\\begin{filecontents}{references.bib}(.*?)\\end{filecontents}",
+                        tex_text,
+                        re.DOTALL,
+                    )
+                    print("Restored references.bib from base template.", flush=True)
+                else:
+                    print(
+                        f"Base template has no references.bib block: {base_template_path}",
+                        flush=True,
+                    )
+            else:
+                print(f"Base template not found: {base_template_path}", flush=True)
+        except Exception as e:
+            print(f"Failed to restore references.bib: {e}", flush=True)
+
+    if references_bib is not None:
+        bib_text = references_bib.group(1)
+        cites = [cite.strip() for item in cites for cite in item.split(",")]
+        for cite in cites:
+            if cite not in bib_text:
+                print(f"Reference {cite} not found in references.")
+                prompt = f"""Reference {cite} not found in references.bib. Is this included under a different name?
 If so, please modify the citation in template.tex to match the name in references.bib at the top. Otherwise, remove the cite."""
-            coder.run(prompt)
+                coder.run(prompt)
+    else:
+        # If we still can't find references.bib, we will proceed with compilation anyway.
+        # This is preferable to returning early and failing later during review.
+        print(
+            "Warning: references.bib still missing after restore attempt; skipping cite validation and proceeding.",
+            flush=True,
+        )
 
     # Check all included figures are actually in the directory.
     with open(writeup_file, "r", **TEX_OPEN_READ) as f:
